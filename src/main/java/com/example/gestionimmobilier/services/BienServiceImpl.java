@@ -36,19 +36,22 @@ public class BienServiceImpl implements BienService {
     private final VenteRepository venteRepository;
     private final LocationRepository locationRepository;
     private final HistoriqueStatutBienRepository historiqueStatutBienRepository;
-    
+    private final NotificationService notificationService;  // ✅ AJOUTÉ
+
     public BienServiceImpl(BienRepository bienRepository,
                            ClientRepository clientRepository,
                            UtilisateurRepository utilisateurRepository,
                            VenteRepository venteRepository,
                            LocationRepository locationRepository,
-                           HistoriqueStatutBienRepository historiqueStatutBienRepository) {
+                           HistoriqueStatutBienRepository historiqueStatutBienRepository,
+                           NotificationService notificationService) {
         this.bienRepository = bienRepository;
         this.clientRepository = clientRepository;
         this.utilisateurRepository = utilisateurRepository;
         this.venteRepository = venteRepository;
         this.locationRepository = locationRepository;
         this.historiqueStatutBienRepository = historiqueStatutBienRepository;
+        this.notificationService = notificationService;  // ✅ AJOUTÉ
     }
     
     @Override

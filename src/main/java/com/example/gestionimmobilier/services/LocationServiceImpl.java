@@ -8,7 +8,7 @@ import com.example.gestionimmobilier.dtos.LocationResponseDTO;
 import com.example.gestionimmobilier.entities.Bien;
 import com.example.gestionimmobilier.entities.Client;
 import com.example.gestionimmobilier.entities.EcheancierLocation;
-import com.example.gestionimmobilier.entities.Location;  // ← BON IMPORT !!!
+import com.example.gestionimmobilier.entities.Location;
 import com.example.gestionimmobilier.entities.StatutBien;
 import com.example.gestionimmobilier.entities.StatutLocation;
 import com.example.gestionimmobilier.exception.BusinessException;
@@ -19,8 +19,6 @@ import com.example.gestionimmobilier.repositories.EcheancierLocationRepository;
 import com.example.gestionimmobilier.repositories.HistoriqueStatutBienRepository;
 import com.example.gestionimmobilier.repositories.LocationRepository;
 import com.example.gestionimmobilier.repositories.UtilisateurRepository;
-
-// ← SUPPRIMEZ : import java.lang.reflect.AccessFlag.Location;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -37,19 +35,22 @@ public class LocationServiceImpl implements LocationService {
     private final EcheancierLocationRepository echeancierLocationRepository;
     private final HistoriqueStatutBienRepository historiqueStatutBienRepository;
     private final UtilisateurRepository utilisateurRepository;
-    
+    private final NotificationService notificationService;
+
     public LocationServiceImpl(LocationRepository locationRepository,
                                BienRepository bienRepository,
                                ClientRepository clientRepository,
                                EcheancierLocationRepository echeancierLocationRepository,
                                HistoriqueStatutBienRepository historiqueStatutBienRepository,
-                               UtilisateurRepository utilisateurRepository) {
+                               UtilisateurRepository utilisateurRepository,
+                               NotificationService notificationService) {
         this.locationRepository = locationRepository;
         this.bienRepository = bienRepository;
         this.clientRepository = clientRepository;
         this.echeancierLocationRepository = echeancierLocationRepository;
         this.historiqueStatutBienRepository = historiqueStatutBienRepository;
         this.utilisateurRepository = utilisateurRepository;
+        this.notificationService = notificationService;
     }
     
     @Override
@@ -77,7 +78,7 @@ public class LocationServiceImpl implements LocationService {
         Client bailleur = clientRepository.findById(dto.getBailleurId())
             .orElseThrow(() -> new ResourceNotFoundException("Bailleur non trouvé avec l'ID: " + dto.getBailleurId()));
         
-        // 5. Créer la location - ICI Location est bien votre entité !
+        // 5. Créer la location
         Location location = new Location();
         location.setBien(bien);
         location.setLocataire(locataire);
@@ -97,12 +98,15 @@ public class LocationServiceImpl implements LocationService {
         Location savedLocation = locationRepository.save(location);
         
         // 7. Mettre à jour le statut du bien
-        bien.setStatut(StatutBien.LOUE);  // ← CORRIGÉ : LOUE au lieu de LOVE
+        bien.setStatut(StatutBien.LOUE);
         bien.setLoyerMensuel(dto.getLoyerMensuel());
         bienRepository.save(bien);
         
         // 8. Générer l'échéancier
         genererEcheancier(savedLocation);
+        
+        // ✅ NOTIFICATION : Bien loué (PLACÉ AVANT LE return)
+        notificationService.notifyBienLoue(bien, savedLocation);
         
         return mapToResponseDTO(savedLocation);
     }

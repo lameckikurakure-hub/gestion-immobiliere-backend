@@ -25,10 +25,14 @@ public class EcheancierLocationServiceImpl implements EcheancierLocationService 
     private final EcheancierLocationRepository echeancierLocationRepository;
     private final LocationRepository locationRepository;
     
+    private final NotificationService notificationService;  // ✅ AJOUTÉ
+
     public EcheancierLocationServiceImpl(EcheancierLocationRepository echeancierLocationRepository,
-                                         LocationRepository locationRepository) {
+                                         LocationRepository locationRepository,
+                                         NotificationService notificationService) {  // ✅ AJOUTÉ
         this.echeancierLocationRepository = echeancierLocationRepository;
         this.locationRepository = locationRepository;
+        this.notificationService = notificationService;
     }
     
     @Override
@@ -45,7 +49,14 @@ public class EcheancierLocationServiceImpl implements EcheancierLocationService 
         echeance.setDatePaiement(dto.getDatePaiement());
         
         EcheancierLocation savedEcheance = echeancierLocationRepository.save(echeance);
+        
+        // ✅ NOTIFICATION : Si l'échéance est impayée
+        if (!savedEcheance.getPaye()) {
+            notificationService.notifyLoyerImpaye(savedEcheance);
+        }
+        
         return mapToResponseDTO(savedEcheance);
+  
     }
     
     @Override

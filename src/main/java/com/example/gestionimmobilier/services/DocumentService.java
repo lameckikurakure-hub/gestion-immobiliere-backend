@@ -21,4 +21,7 @@ public interface DocumentService {
     List<DocumentResponseDTO> getDocumentsByLocation(Long locationId);
     List<DocumentResponseDTO> searchDocuments(String searchTerm);
     long countByType(TypeDocument type);
+    
+    
+    
 }

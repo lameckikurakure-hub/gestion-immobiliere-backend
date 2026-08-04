@@ -41,8 +41,16 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
+                        // ✅ Autoriser l'authentification
                         .requestMatchers("/api/auth/**").permitAll()
+                        
+                        // ✅ AUTORISER SWAGGER (AJOUTEZ CES LIGNES !)
+                        .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/api-docs/**", "/v3/api-docs/**").permitAll()
+                        
+                        // ✅ Autoriser les endpoints admin
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                        
+                        // Toute autre requête doit être authentifiée
                         .anyRequest().authenticated()
                 )
                 .authenticationProvider(authenticationProvider())
@@ -50,7 +58,6 @@ public class SecurityConfig {
 
         return http.build();
     }
-
     @Bean
     public DaoAuthenticationProvider authenticationProvider() {
         DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider();

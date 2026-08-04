@@ -47,13 +47,16 @@ public class ClientServiceImpl implements ClientService {
     private final PaiementRepository paiementRepository;   // ✅ AJOUTÉ
     private final EcheancierLocationRepository echeancierLocationRepository; // ✅ AJOUTÉ
     
+    private final NotificationService notificationService;  // ✅ AJOUTÉ
+
     public ClientServiceImpl(ClientRepository clientRepository,
                              ClientRoleRepository clientRoleRepository,
                              VenteRepository venteRepository,
                              LocationRepository locationRepository,
                              BienRepository bienRepository,
                              PaiementRepository paiementRepository,
-                             EcheancierLocationRepository echeancierLocationRepository) {
+                             EcheancierLocationRepository echeancierLocationRepository,
+                             NotificationService notificationService) {  // ✅ AJOUTÉ
         this.clientRepository = clientRepository;
         this.clientRoleRepository = clientRoleRepository;
         this.venteRepository = venteRepository;
@@ -61,7 +64,9 @@ public class ClientServiceImpl implements ClientService {
         this.bienRepository = bienRepository;
         this.paiementRepository = paiementRepository;
         this.echeancierLocationRepository = echeancierLocationRepository;
+        this.notificationService = notificationService;
     }
+    
     
     @Override
     public ClientResponseDTO createClient(ClientRequestDTO dto) {
@@ -79,6 +84,7 @@ public class ClientServiceImpl implements ClientService {
         client.setDateCreation(LocalDateTime.now());
         
         Client savedClient = clientRepository.save(client);
+        notificationService.notifyNewClient(savedClient);
         return mapToResponseDTO(savedClient);
     }
     

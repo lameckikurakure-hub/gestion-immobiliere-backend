@@ -9,9 +9,18 @@ import com.example.gestionimmobilier.entities.TypeBien;
 import com.example.gestionimmobilier.entities.Utilisateur;
 import com.example.gestionimmobilier.services.*;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.Authentication;  // ✅ LE BON IMPORT
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -21,6 +30,8 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/dashboard")
 @CrossOrigin(origins = "http://localhost:4200")
+@Tag(name = "Tableau de bord", description = "Statistiques et indicateurs clés")
+@SecurityRequirement(name = "BearerToken")
 public class DashboardController {
 
     private final BienService bienService;
@@ -47,9 +58,20 @@ public class DashboardController {
         this.echeancierLocationService = echeancierLocationService;
     }
 
-    /**
-     * Statistiques globales pour le tableau de bord
-     */
+    @Operation(
+        summary = "Statistiques globales",
+        description = "Retourne les indicateurs clés pour le tableau de bord (Admin/Agent)"
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = "200",
+            description = "Statistiques récupérées avec succès"
+        ),
+        @ApiResponse(
+            responseCode = "401",
+            description = "Non authentifié"
+        )
+    })
     @GetMapping("/stats")
     @PreAuthorize("hasAnyRole('ADMIN', 'AGENT')")
     public ResponseEntity<Map<String, Object>> getDashboardStats() {
@@ -92,9 +114,10 @@ public class DashboardController {
         return ResponseEntity.ok(stats);
     }
 
-    /**
-     * Statistiques détaillées pour le tableau de bord des ventes
-     */
+    @Operation(
+        summary = "Statistiques des ventes",
+        description = "Retourne les statistiques détaillées des ventes"
+    )
     @GetMapping("/stats/ventes")
     @PreAuthorize("hasAnyRole('ADMIN', 'AGENT')")
     public ResponseEntity<Map<String, Object>> getVentesStats() {
@@ -110,9 +133,10 @@ public class DashboardController {
         return ResponseEntity.ok(stats);
     }
 
-    /**
-     * Statistiques détaillées pour le tableau de bord des locations
-     */
+    @Operation(
+        summary = "Statistiques des locations",
+        description = "Retourne les statistiques détaillées des locations"
+    )
     @GetMapping("/stats/locations")
     @PreAuthorize("hasAnyRole('ADMIN', 'AGENT')")
     public ResponseEntity<Map<String, Object>> getLocationsStats() {
@@ -128,9 +152,10 @@ public class DashboardController {
         return ResponseEntity.ok(stats);
     }
 
-    /**
-     * Statistiques détaillées pour le tableau de bord des biens
-     */
+    @Operation(
+        summary = "Statistiques des biens",
+        description = "Retourne les statistiques détaillées des biens"
+    )
     @GetMapping("/stats/biens")
     @PreAuthorize("hasAnyRole('ADMIN', 'AGENT')")
     public ResponseEntity<Map<String, Object>> getBiensStats() {
@@ -145,9 +170,10 @@ public class DashboardController {
         return ResponseEntity.ok(stats);
     }
 
-    /**
-     * Statistiques détaillées pour le tableau de bord des paiements
-     */
+    @Operation(
+        summary = "Statistiques des paiements",
+        description = "Retourne les statistiques détaillées des paiements"
+    )
     @GetMapping("/stats/paiements")
     @PreAuthorize("hasAnyRole('ADMIN', 'AGENT')")
     public ResponseEntity<Map<String, Object>> getPaiementsStats() {
@@ -161,7 +187,6 @@ public class DashboardController {
         stats.put("paiementsDuJour", paiementService.getPaiementsDuJour().size());
         stats.put("totalImpayes", echeancierLocationService.getAllImpayes().size());
         
-        // Total des montants payés ce mois-ci
         double totalMontantMois = paiementService.getPaiementsBetweenDates(debutMois, finMois)
                 .stream()
                 .mapToDouble(p -> p.getMontant())
@@ -171,9 +196,10 @@ public class DashboardController {
         return ResponseEntity.ok(stats);
     }
 
-    /**
-     * Statistiques des biens par type
-     */
+    @Operation(
+        summary = "Statistiques des biens par type",
+        description = "Retourne le nombre de biens par type (MAISON, APPARTEMENT, etc.)"
+    )
     @GetMapping("/stats/biens-par-type")
     @PreAuthorize("hasAnyRole('ADMIN', 'AGENT')")
     public ResponseEntity<Map<String, Long>> getBiensParType() {
@@ -186,9 +212,10 @@ public class DashboardController {
         return ResponseEntity.ok(stats);
     }
 
-    /**
-     * Statistiques des biens par statut
-     */
+    @Operation(
+        summary = "Statistiques des biens par statut",
+        description = "Retourne le nombre de biens par statut"
+    )
     @GetMapping("/stats/biens-par-statut")
     @PreAuthorize("hasAnyRole('ADMIN', 'AGENT')")
     public ResponseEntity<Map<String, Long>> getBiensParStatut() {
@@ -201,9 +228,10 @@ public class DashboardController {
         return ResponseEntity.ok(stats);
     }
 
-    /**
-     * Statistiques des locations par statut
-     */
+    @Operation(
+        summary = "Statistiques des locations par statut",
+        description = "Retourne le nombre de locations par statut"
+    )
     @GetMapping("/stats/locations-par-statut")
     @PreAuthorize("hasAnyRole('ADMIN', 'AGENT')")
     public ResponseEntity<Map<String, Long>> getLocationsParStatut() {
@@ -216,9 +244,10 @@ public class DashboardController {
         return ResponseEntity.ok(stats);
     }
 
-    /**
-     * Statistiques des ventes par statut
-     */
+    @Operation(
+        summary = "Statistiques des ventes par statut",
+        description = "Retourne le nombre de ventes par statut"
+    )
     @GetMapping("/stats/ventes-par-statut")
     @PreAuthorize("hasAnyRole('ADMIN', 'AGENT')")
     public ResponseEntity<Map<String, Long>> getVentesParStatut() {
@@ -231,30 +260,56 @@ public class DashboardController {
         return ResponseEntity.ok(stats);
     }
 
-    /**
-     * Dashboard pour un client spécifique
-     */
+    @Operation(
+        summary = "Dashboard client spécifique",
+        description = "Retourne le dashboard d'un client particulier (Admin/Agent uniquement)"
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = "200",
+            description = "Dashboard récupéré avec succès",
+            content = @Content(schema = @Schema(implementation = ClientDashboardDTO.class))
+        ),
+        @ApiResponse(
+            responseCode = "404",
+            description = "Client non trouvé"
+        ),
+        @ApiResponse(
+            responseCode = "401",
+            description = "Non authentifié"
+        )
+    })
     @GetMapping("/client/{clientId}")
     @PreAuthorize("hasAnyRole('ADMIN', 'AGENT')")
-    public ResponseEntity<ClientDashboardDTO> getClientDashboard(@PathVariable Long clientId) {
+    public ResponseEntity<ClientDashboardDTO> getClientDashboard(
+            @Parameter(description = "ID du client") @PathVariable Long clientId) {
         return ResponseEntity.ok(clientService.getClientDashboard(clientId));
     }
 
-    /**
-     * Dashboard pour le client connecté (son propre dashboard)
-     * Pour utiliser ceci, vous devez :
-     * 1. Ajouter le rôle "CLIENT" dans votre système
-     * 2. Associer un Utilisateur à un Client (via email ou relation)
-     */
+    @Operation(
+        summary = "Dashboard du client connecté",
+        description = "Retourne le dashboard du client actuellement authentifié"
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = "200",
+            description = "Dashboard récupéré avec succès",
+            content = @Content(schema = @Schema(implementation = ClientDashboardDTO.class))
+        ),
+        @ApiResponse(
+            responseCode = "404",
+            description = "Client non trouvé"
+        ),
+        @ApiResponse(
+            responseCode = "401",
+            description = "Non authentifié"
+        )
+    })
     @GetMapping("/client/me")
     @PreAuthorize("hasRole('ADMIN') OR hasRole('AGENT') OR hasRole('CLIENT')")
     public ResponseEntity<ClientDashboardDTO> getMyClientDashboard(Authentication authentication) {
-        // Récupérer l'utilisateur connecté
         Utilisateur utilisateur = (Utilisateur) authentication.getPrincipal();
-        
-        // Trouver le client par email
         Client client = clientService.findByEmail(utilisateur.getEmail());
-        
         return ResponseEntity.ok(clientService.getClientDashboard(client.getId()));
     }
 }

@@ -28,15 +28,18 @@ public class PaiementServiceImpl implements PaiementService {
     private final VenteRepository venteRepository;
     private final LocationRepository locationRepository;
     private final EcheancierLocationRepository echeancierLocationRepository;
-    
+    private final NotificationService notificationService;  // ✅ AJOUTÉ
+
     public PaiementServiceImpl(PaiementRepository paiementRepository,
                                VenteRepository venteRepository,
                                LocationRepository locationRepository,
-                               EcheancierLocationRepository echeancierLocationRepository) {
+                               EcheancierLocationRepository echeancierLocationRepository,
+                               NotificationService notificationService) {  // ✅ AJOUTÉ
         this.paiementRepository = paiementRepository;
         this.venteRepository = venteRepository;
         this.locationRepository = locationRepository;
         this.echeancierLocationRepository = echeancierLocationRepository;
+        this.notificationService = notificationService;
     }
     
     @Override
@@ -186,6 +189,10 @@ public class PaiementServiceImpl implements PaiementService {
                 echeance.setPaye(true);
                 echeance.setDatePaiement(datePaiement);
                 echeancierLocationRepository.save(echeance);
+                
+                // ✅ NOTIFICATION : Loyer payé (optionnel)
+                notificationService.notifyLoyerPaye(echeance);
+              
                 break;
             }
         }

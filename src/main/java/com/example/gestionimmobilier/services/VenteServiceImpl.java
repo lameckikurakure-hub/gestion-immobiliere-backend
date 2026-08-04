@@ -32,17 +32,21 @@ public class VenteServiceImpl implements VenteService {
     private final ClientRepository clientRepository;
     private final HistoriqueStatutBienRepository historiqueStatutBienRepository;
     private final UtilisateurRepository utilisateurRepository;
-    
+    private final NotificationService notificationService;  // ✅ AJOUTÉ
+
+    // ✅ CONSTRUCTEUR CORRIGÉ
     public VenteServiceImpl(VenteRepository venteRepository,
                             BienRepository bienRepository,
                             ClientRepository clientRepository,
                             HistoriqueStatutBienRepository historiqueStatutBienRepository,
-                            UtilisateurRepository utilisateurRepository) {
+                            UtilisateurRepository utilisateurRepository,
+                            NotificationService notificationService) {  // ✅ L'accolade est ICI
         this.venteRepository = venteRepository;
         this.bienRepository = bienRepository;
         this.clientRepository = clientRepository;
         this.historiqueStatutBienRepository = historiqueStatutBienRepository;
         this.utilisateurRepository = utilisateurRepository;
+        this.notificationService = notificationService;
     }
     
     @Override
@@ -83,6 +87,9 @@ public class VenteServiceImpl implements VenteService {
         // 6. Mettre à jour le statut du bien
         bien.setStatut(StatutBien.EN_OFFRE);
         bienRepository.save(bien);
+        
+        // ✅ NOTIFICATION : Offre créée
+        notificationService.notifyOffreAcceptee(savedVente);
         
         return mapToResponseDTO(savedVente);
     }
@@ -146,6 +153,9 @@ public class VenteServiceImpl implements VenteService {
             Bien bien = vente.getBien();
             bien.setStatut(StatutBien.VENDU);
             bienRepository.save(bien);
+            
+            // ✅ NOTIFICATION : Bien vendu
+            notificationService.notifyBienVendu(bien, vente);
         }
         
         Vente updatedVente = venteRepository.save(vente);
